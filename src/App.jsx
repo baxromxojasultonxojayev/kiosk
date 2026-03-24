@@ -1,0 +1,224 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import Home from './pages/Home/Home';
+import { services as fallbackServices } from './data/services';
+import { useKioskSocket } from './hooks/useKioskSocket';
+import { PAUSE_FRAME, STOP_FRAME, buildControllerFrame } from './utils/controllerUtils';
+import './style.scss';
+
+export default function App() {
+  const [services, setServices] = useState(fallbackServices);
+  const [balance, setBalance] = useState(0);
+  const [activeService, setActiveService] = useState(null);
+  const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [hasNfc, setHasNfc] = useState(false);
+  const [costConsumed, setCostConsumed] = useState(0);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [selectedPaymentType, setSelectedPaymentType] = useState(null);
+  const timerRef = useRef(null);
+  const activeServiceRef = useRef(null);
+  const balanceRef = useRef(balance);
+  const costConsumedRef = useRef(costConsumed);
+
+  useEffect(() => {
+    activeServiceRef.current = activeService;
+  }, [activeService]);
+
+  useEffect(() => {
+    balanceRef.current = balance;
+  }, [balance]);
+
+  useEffect(() => {
+    costConsumedRef.current = costConsumed;
+  }, [costConsumed]);
+
+  const SERVICES_LS_KEY = 'kiosk_services_cache';
+
+  const handleAddMoney = useCallback((amount, data) => {
+    setBalance((prev) => prev + amount);
+    if (data?.uid) {
+      setHasNfc(true);
+    }
+    if (data?.type === 'online_payment') {
+      setIsPaymentModalOpen(false);
+    }
+  }, []);
+
+  const { sendMessage } = useKioskSocket(handleAddMoney);
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      const authHeader = "Basic " + btoa("desktop_client:carwash_desktop_2024!");
+      try {
+        const apiUrl = import.meta.env.VITE_CONTROLLER_API;
+        const response = await fetch(`${apiUrl}/desktop/services/`, {
+          method: "GET",
+          headers: { 
+            Authorization: authHeader, 
+            "Cache-Control": "no-cache" 
+          },
+        });
+
+        const data = await response.json();
+        if (response.ok && Array.isArray(data)) {
+          const serviceStyles = {
+            "Вода": { color: "#3B82F6", gradient: "linear-gradient(135deg, #3B82F6, #2563EB)" },
+            "Турбо-вода": { color: "#06B6D4", gradient: "linear-gradient(135deg, #06B6D4, #0891B2)" },
+            "Активная химия": { color: "#8B5CF6", gradient: "linear-gradient(135deg, #8B5CF6, #7C3AED)" },
+            "Нано-шампунь": { color: "#EC4899", gradient: "linear-gradient(135deg, #EC4899, #DB2777)" },
+            "Воск": { color: "#F59E0B", gradient: "linear-gradient(135deg, #F59E0B, #D97706)" },
+            "Осмос": { color: "#10B981", gradient: "linear-gradient(135deg, #10B981, #059669)" },
+            "Мойка порогов": { color: "#6366F1", gradient: "linear-gradient(135deg, #6366F1, #4F46E5)" },
+            "Пена": { color: "#F43F5E", gradient: "linear-gradient(135deg, #F43F5E, #E11D48)" },
+          };
+
+          const mappedData = data.map(service => {
+            const displayName = (service.name_ru || service.name || '').trim();
+            const style = serviceStyles[displayName] || { color: "#94A3B8", gradient: "" };
+            return {
+              ...service,
+              name: displayName,
+              nameUz: service.name_uz || service.nameUz,
+              nameRu: displayName,
+              pricePerMinute: service.price_per_minute || service.pricePerMinute,
+              color: service.color || style.color,
+              gradient: service.gradient || style.gradient
+            };
+          });
+          
+          setServices(mappedData);
+          
+          try {
+            localStorage.setItem(SERVICES_LS_KEY, JSON.stringify(mappedData));
+          } catch (e) {
+            console.error(e);
+          }
+        }
+      } catch (error) {
+        console.error(error);
+        const cached = localStorage.getItem(SERVICES_LS_KEY);
+        if (cached) {
+          try {
+            setServices(JSON.parse(cached));
+          } catch (e) {
+            console.error(e);
+          }
+        }
+      }
+    };
+
+    fetchServices();
+  }, []);
+
+  const effectiveBalance = isRunning
+    ? Math.max(0, Math.floor(balance - costConsumed))
+    : balance;
+
+  const stopSession = useCallback(() => {
+    clearInterval(timerRef.current);
+    sendMessage(STOP_FRAME);
+    setIsRunning(false);
+    setActiveService(null);
+    setRemainingSeconds(0);
+    setCostConsumed(0);
+    setBalance(0);
+    setHasNfc(false);
+  }, [sendMessage]);
+
+  const stopSessionRef = useRef(stopSession);
+  useEffect(() => { stopSessionRef.current = stopSession; }, [stopSession]);
+
+  useEffect(() => {
+    if (isRunning && !isPaused) {
+      timerRef.current = setInterval(() => {
+        setRemainingSeconds((prev) => {
+          if (prev <= 1) {
+            stopSessionRef.current();
+            return 0;
+          }
+          return prev - 1;
+        });
+
+        if (activeServiceRef.current) {
+          const costPerSecond = activeServiceRef.current.pricePerMinute / 60;
+          setCostConsumed((prev) => prev + costPerSecond);
+
+          // Auto-stop when balance depleted
+          const currentEffective = Math.max(0, Math.floor(balanceRef.current - costConsumedRef.current));
+          if (currentEffective <= 0) {
+            stopSessionRef.current();
+          }
+        }
+      }, 1000);
+    }
+
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [isRunning, isPaused]);
+
+  const handleSelectService = useCallback(
+    (service) => {
+      if (balance <= 0) return;
+
+      const frame = buildControllerFrame(service);
+      sendMessage(frame);
+
+      const currentEffectiveBalance = isRunning 
+        ? Math.max(0, Math.floor(balance - costConsumed)) 
+        : balance;
+      
+      const totalSeconds = Math.floor((currentEffectiveBalance / service.pricePerMinute) * 60);
+
+      if (isRunning) {
+        setBalance(currentEffectiveBalance);
+      }
+      
+      setActiveService(service);
+      setRemainingSeconds(totalSeconds);
+      setCostConsumed(0);
+      setIsPaused(false);
+      
+      if (!isRunning) {
+        setIsRunning(true);
+      }
+    },
+    [balance, isRunning, costConsumed, sendMessage]
+  );
+
+  const handleStop = useCallback(() => {
+    sendMessage(STOP_FRAME);
+    if (timerRef.current) clearInterval(timerRef.current);
+
+    const consumed = costConsumed;
+    setBalance((prev) => Math.max(0, Math.floor(prev - consumed)));
+
+    setActiveService(null);
+    setRemainingSeconds(0);
+    setIsRunning(false);
+    setIsPaused(false);
+    setCostConsumed(0);
+    setHasNfc(false);
+  }, [costConsumed, sendMessage]);
+
+  return (
+    <div className="app">
+      <Home
+        services={services}
+        balance={effectiveBalance}
+        activeService={activeService}
+        remainingSeconds={remainingSeconds}
+        isRunning={isRunning}
+        isPaused={isPaused}
+        hasNfc={hasNfc}
+        onSelectService={handleSelectService}
+        onStop={handleStop}
+        isPaymentModalOpen={isPaymentModalOpen}
+        setIsPaymentModalOpen={setIsPaymentModalOpen}
+        selectedPaymentType={selectedPaymentType}
+        setSelectedPaymentType={setSelectedPaymentType}
+      />
+    </div>  
+  );
+}

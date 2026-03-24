@@ -1,0 +1,64 @@
+.payment-section {
+  padding: 20px 0;
+  text-align: center;
+
+  &__title {
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  &__buttons {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+  }
+}
+
+.payment-btn {
+  background: #1e1e1e;
+  border: 2px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  padding: 16px;
+  width: 140px;
+  height: 100px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+
+  &__logo {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+
+  &:hover {
+    transform: translateY(-8px);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &--payme {
+    &:hover {
+      background: linear-gradient(135deg, #1e1e1e, #00BAAF20);
+      border-color: #00BAAF;
+    }
+  }
+
+  &--click {
+    &:hover {
+      background: linear-gradient(135deg, #1e1e1e, #0088FF20);
+      border-color: #0088FF;
+    }
+  }
+}

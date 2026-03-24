@@ -1,0 +1,78 @@
+.timer {
+  text-align: center;
+  padding: 20px 24px;
+  animation: fadeInScale 0.4s ease both;
+}
+
+.timer__idle {
+  padding: 32px 24px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.timer__idle-icon {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 8px;
+  opacity: 0.4;
+}
+
+.timer__service {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.timer__service-icon {
+  font-size: 1.6rem;
+}
+
+.timer__service-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.timer__value {
+  font-size: 4rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 3px;
+  line-height: 1;
+  animation: timerPulse 2s ease-in-out infinite;
+}
+
+.timer__value--paused {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.timer__value--warning {
+  color: var(--accent-yellow) !important;
+}
+
+.timer__value--critical {
+  color: var(--accent-red) !important;
+  animation: pulse 0.8s ease-in-out infinite;
+}
+
+.timer__label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-top: 4px;
+}
+
+.timer__cost {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+}
