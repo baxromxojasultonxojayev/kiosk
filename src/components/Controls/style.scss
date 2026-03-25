@@ -1,7 +1,7 @@
 .controls {
   display: flex;
-  gap: 12px;
-  padding: 16px 24px;
+  gap: 32px;
+  padding: 30px 40px;
   width: 100%;
 }
 
@@ -10,12 +10,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 18px 16px;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  border-radius: var(--radius-lg);
+  gap: 16px;
+  padding: 40px 16px;
+  font-size: 1.6rem;
+  font-weight: 900;
+  white-space: nowrap;
+  letter-spacing: 1.5px;
+  border-radius: var(--radius-xl);
   transition: all 0.25s ease;
 
   &:disabled {

@@ -17,6 +17,7 @@ export default function Home({
     hasNfc,
     onSelectService,
     onStop,
+    onTogglePause,
     isPaymentModalOpen,
     setIsPaymentModalOpen,
     selectedPaymentType,
@@ -41,8 +42,11 @@ export default function Home({
             <div className="home__divider" />
             <Controls
                 isRunning={isRunning}
+                isPaused={isPaused}
                 hasNfc={hasNfc}
+                balance={balance}
                 onStop={onStop}
+                onPause={onTogglePause}
             />
             <div className="home__divider" />
             <ServiceGrid
@@ -56,7 +60,7 @@ export default function Home({
             <PaymentSection onSelectPayment={handleSelectPayment} />
             
             <footer className="home__footer">
-                © 2026 SAM MOYKA — Система киоска автомойки
+                © 2026 NRwash — Система киоска автомойки
             </footer>
 
             <PaymentModal 

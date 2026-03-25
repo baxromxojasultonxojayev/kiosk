@@ -12,16 +12,6 @@ export default function ServiceGrid({
         ? services.filter(s => s.price_per_minute > 0).slice(0, 8)
         : [];
 
-    // if (balance <= 0) {
-    //     return (
-    //         <section className="service-grid">
-    //             <div className="service-grid__empty">
-    //                 Пожалуйста, внесите оплату для начала
-    //             </div>
-    //         </section>
-    //     );
-    // }
-
     
     return (
         <section className="service-grid">

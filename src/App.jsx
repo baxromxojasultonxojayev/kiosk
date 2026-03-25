@@ -13,6 +13,7 @@ export default function App() {
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [hasNfc, setHasNfc] = useState(false);
+  const [rfidUid, setRfidUid] = useState(null);
   const [costConsumed, setCostConsumed] = useState(0);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [selectedPaymentType, setSelectedPaymentType] = useState(null);
@@ -39,6 +40,7 @@ export default function App() {
     setBalance((prev) => prev + amount);
     if (data?.uid) {
       setHasNfc(true);
+      setRfidUid(data.uid);
     }
     if (data?.type === 'online_payment') {
       setIsPaymentModalOpen(false);
@@ -71,6 +73,7 @@ export default function App() {
             "Осмос": { color: "#10B981", gradient: "linear-gradient(135deg, #10B981, #059669)" },
             "Мойка порогов": { color: "#6366F1", gradient: "linear-gradient(135deg, #6366F1, #4F46E5)" },
             "Пена": { color: "#F43F5E", gradient: "linear-gradient(135deg, #F43F5E, #E11D48)" },
+            "Тёплая вода": { color: "#FB923C", gradient: "linear-gradient(135deg, #FB923C, #EA580C)" },
           };
 
           const mappedData = data.map(service => {
@@ -115,6 +118,26 @@ export default function App() {
     ? Math.max(0, Math.floor(balance - costConsumed))
     : balance;
 
+  const syncRfidBalance = useCallback(async (remainingBalance) => {
+    if (!rfidUid) return;
+    
+    const apiUrl = import.meta.env.VITE_CONTROLLER_API;
+    try {
+      await fetch(`${apiUrl}/controller/rfid/update-balance`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Api-Key": "super_secret_controller_key"
+        },
+        body: JSON.stringify({ uid: rfidUid, balance: remainingBalance }),
+      });
+    } catch (err) {
+      console.error('Failed to sync RFID balance:', err);
+    } finally {
+      setRfidUid(null);
+    }
+  }, [rfidUid]);
+
   const stopSession = useCallback(() => {
     clearInterval(timerRef.current);
     sendMessage(STOP_FRAME);
@@ -124,6 +147,7 @@ export default function App() {
     setCostConsumed(0);
     setBalance(0);
     setHasNfc(false);
+    setRfidUid(null);
   }, [sendMessage]);
 
   const stopSessionRef = useRef(stopSession);
@@ -187,20 +211,40 @@ export default function App() {
     [balance, isRunning, costConsumed, sendMessage]
   );
 
+  const handleTogglePause = useCallback(() => {
+    if (!isRunning) return;
+    
+    if (isPaused) {
+      // Resume
+      if (activeService) {
+        const frame = buildControllerFrame(activeService);
+        sendMessage(frame);
+      }
+      setIsPaused(false);
+    } else {
+      // Pause
+      sendMessage(PAUSE_FRAME);
+      setIsPaused(true);
+    }
+  }, [isRunning, isPaused, activeService, sendMessage]);
+
   const handleStop = useCallback(() => {
     sendMessage(STOP_FRAME);
     if (timerRef.current) clearInterval(timerRef.current);
 
     const consumed = costConsumed;
-    setBalance((prev) => Math.max(0, Math.floor(prev - consumed)));
+    const remaining = Math.max(0, Math.floor(balance - consumed));
+    
+    syncRfidBalance(remaining);
 
     setActiveService(null);
     setRemainingSeconds(0);
     setIsRunning(false);
     setIsPaused(false);
     setCostConsumed(0);
+    setBalance(0);
     setHasNfc(false);
-  }, [costConsumed, sendMessage]);
+  }, [balance, costConsumed, sendMessage, syncRfidBalance]);
 
   return (
     <div className="app">
@@ -214,6 +258,7 @@ export default function App() {
         hasNfc={hasNfc}
         onSelectService={handleSelectService}
         onStop={handleStop}
+        onTogglePause={handleTogglePause}
         isPaymentModalOpen={isPaymentModalOpen}
         setIsPaymentModalOpen={setIsPaymentModalOpen}
         selectedPaymentType={selectedPaymentType}

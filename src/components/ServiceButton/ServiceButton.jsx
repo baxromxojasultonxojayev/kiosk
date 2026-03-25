@@ -8,7 +8,7 @@ export default function ServiceButton({
     isActive,
     onSelect,
 }) {
-    const estimatedMinutes = balance > 0 ? balance / service.pricePerMinute : 0;
+    // const estimatedMinutes = balance > 0 ? balance / service.pricePerMinute : 0;
     const canAfford = balance > 0;
     const IconComponent = serviceIcons[service.name?.trim()];
 
@@ -32,12 +32,12 @@ export default function ServiceButton({
             {/* <span className="service-btn__price">
                 {service.pricePerMinute.toLocaleString('ru-RU')} сум/мин
             </span> */}
-            {canAfford && (
+            {/* {canAfford && (
                 <div className="service-btn__minutes" style={{ color: service.color }}>
                     {estimatedMinutes.toFixed(1)}
                     <span className="service-btn__minutes-unit">мин</span>
                 </div>
-            )}
+            )} */}
         </button>
     );
 }

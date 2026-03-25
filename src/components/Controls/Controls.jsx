@@ -1,15 +1,21 @@
 import './style.scss';
 
-export default function Controls({ isRunning, hasNfc, onStop }) {
-    if (!hasNfc || !isRunning) return null;
-
+export default function Controls({ isRunning, isPaused, hasNfc, balance, onStop, onPause }) {
     return (
         <div className="controls">
             <button
+                className={`controls__btn controls__btn--pause ${isPaused ? 'controls__btn--resumed' : ''}`}
+                onClick={onPause}
+                disabled={!isRunning || balance <= 0}
+            >
+                {isPaused ? 'Продолжить' : 'Пауза'}
+            </button>
+            <button
                 className="controls__btn controls__btn--stop"
                 onClick={onStop}
+                disabled={!hasNfc}
             >
-                ⏹ Стоп
+                Зачислить на карту
             </button>
         </div>
     );
