@@ -25,12 +25,12 @@ export default function PaymentModal({ isOpen, onClose, type }) {
   const [qrCode, setQrCode] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const kioskId = 1;
+  const kioskId = 4;
   const API_BASE = import.meta.env.VITE_CONTROLLER_API;
 
   useEffect(() => {
     if (!isOpen) {
-      setAmount(0);
+      setAmount(0); 
       setQrCode(null);
       setIsSubmitting(false);
     }
@@ -84,7 +84,7 @@ export default function PaymentModal({ isOpen, onClose, type }) {
         const response = await fetch(`${API_BASE}/payments/create-invoice`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ post_id: kioskId, amount }),
+          body: JSON.stringify({ post_id: 4, amount }),
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data?.detail || "Payme error");

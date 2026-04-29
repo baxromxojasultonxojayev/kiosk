@@ -1,4 +1,8 @@
-import { useEffect, useRef, useCallback } from 'react';
+import {
+  useEffect,
+  useRef,
+  useCallback
+} from 'react';
 
 export const useKioskSocket = (onMoneyReceived) => {
   const socketRef = useRef(null);
@@ -8,7 +12,7 @@ export const useKioskSocket = (onMoneyReceived) => {
   const sendMessage = useCallback((message) => {
     const data = typeof message === "string" ? message : JSON.stringify(message);
     const ws = socketRef.current;
-    
+
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(data);
     } else {
@@ -17,10 +21,12 @@ export const useKioskSocket = (onMoneyReceived) => {
   }, []);
 
   useEffect(() => {
-    const wsUrl = import.meta.env.VITE_CONTROLLER_WS;
-    const apiUrl = import.meta.env.VITE_CONTROLLER_API;
+    const wsUrl =
+      import.meta.env.VITE_CONTROLLER_WS;
+    const apiUrl =
+      import.meta.env.VITE_CONTROLLER_API;
     const basicAuth = "Basic " + btoa("desktop_client:carwash_desktop_2024!");
-    
+
     if (!wsUrl) return;
 
     const connect = () => {
@@ -35,14 +41,22 @@ export const useKioskSocket = (onMoneyReceived) => {
 
       socketRef.current.onmessage = async (event) => {
         try {
-          const raw = typeof event.data === 'string' 
-            ? event.data 
-            : await (event.data?.text?.() ?? Promise.resolve(""));
-          
+          let raw = '';
+          if (typeof event.data === 'string') {
+            raw = event.data;
+          } else if (event.data && typeof event.data.text === 'function') {
+            raw = await event.data.text();
+          }
+
           if (!raw) return;
 
           const data = JSON.parse(raw);
-          const { total, uid, type, payment_type } = data;
+          const {
+            total,
+            uid,
+            type,
+            payment_type
+          } = data;
 
           if (total && typeof total === 'number') {
             onMoneyReceived(total, data);
@@ -56,7 +70,7 @@ export const useKioskSocket = (onMoneyReceived) => {
                     "Content-Type": "application/json",
                   },
                   body: JSON.stringify({
-                    post_id: 1,
+                    post_id: 4,
                     amount: total,
                     type,
                     bill_denomination: total,
@@ -73,7 +87,10 @@ export const useKioskSocket = (onMoneyReceived) => {
                     "Content-Type": "application/json",
                     "X-Api-Key": "super_secret_controller_key"
                   },
-                  body: JSON.stringify({ uid, balance: 0 }),
+                  body: JSON.stringify({
+                    uid,
+                    balance: 0
+                  }),
                 });
               } catch (err) {
                 console.error(err);
@@ -87,7 +104,7 @@ export const useKioskSocket = (onMoneyReceived) => {
                     "Content-Type": "application/json",
                   },
                   body: JSON.stringify({
-                    post_id: 1,
+                    post_id: 4,
                     amount: total,
                     type,
                     bill_denomination: total,
@@ -124,5 +141,7 @@ export const useKioskSocket = (onMoneyReceived) => {
     };
   }, [onMoneyReceived]);
 
-  return { sendMessage };
+  return {
+    sendMessage
+  };
 };
