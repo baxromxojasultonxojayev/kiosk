@@ -65,20 +65,22 @@ export default function App() {
         const data = await response.json();
         if (response.ok && Array.isArray(data)) {
           const serviceStyles = {
-            "Вода": { color: "#3B82F6", gradient: "linear-gradient(135deg, #3B82F6, #2563EB)" },
-            "Турбо-вода": { color: "#06B6D4", gradient: "linear-gradient(135deg, #06B6D4, #0891B2)" },
-            "Активная химия": { color: "#8B5CF6", gradient: "linear-gradient(135deg, #8B5CF6, #7C3AED)" },
-            "Нано-шампунь": { color: "#EC4899", gradient: "linear-gradient(135deg, #EC4899, #DB2777)" },
-            "Воск": { color: "#F59E0B", gradient: "linear-gradient(135deg, #F59E0B, #D97706)" },
-            "Осмос": { color: "#10B981", gradient: "linear-gradient(135deg, #10B981, #059669)" },
-            "Мойка порогов": { color: "#6366F1", gradient: "linear-gradient(135deg, #6366F1, #4F46E5)" },
-            "Пена": { color: "#F43F5E", gradient: "linear-gradient(135deg, #F43F5E, #E11D48)" },
-            "Тёплая вода": { color: "#FB923C", gradient: "linear-gradient(135deg, #FB923C, #EA580C)" },
+            "WATER_ON": { color: "#3B82F6", gradient: "linear-gradient(135deg, #3B82F6, #2563EB)" },
+            "TURBO_WATER_ON": { color: "#06B6D4", gradient: "linear-gradient(135deg, #06B6D4, #0891B2)" },
+            "CHEMISTRY_ON": { color: "#8B5CF6", gradient: "linear-gradient(135deg, #8B5CF6, #7C3AED)" },
+            "SHAMPOO_ON": { color: "#EC4899", gradient: "linear-gradient(135deg, #EC4899, #DB2777)" },
+            "WAX_ON": { color: "#F59E0B", gradient: "linear-gradient(135deg, #F59E0B, #D97706)" },
+            "OSMOSIS_ON": { color: "#10B981", gradient: "linear-gradient(135deg, #10B981, #059669)" },
+            "THRESHOLD_WASH_ON": { color: "#6366F1", gradient: "linear-gradient(135deg, #6366F1, #4F46E5)" },
+
+            "SERVICE_MODE": { color: "#F43F5E", gradient: "linear-gradient(135deg, #F43F5E, #E11D48)" },
+            "WARM_WATER_ON": { color: "#FB923C", gradient: "linear-gradient(135deg, #FB923C, #EA580C)" },
           };
+
 
           const mappedData = data.map(service => {
             const displayName = (service.name_ru || service.name || '').trim();
-            const style = serviceStyles[displayName] || { color: "#94A3B8", gradient: "" };
+            const style = serviceStyles[service.command_str] || serviceStyles[displayName] || { color: "#94A3B8", gradient: "" };
             return {
               ...service,
               name: displayName,
@@ -89,6 +91,7 @@ export default function App() {
               gradient: service.gradient || style.gradient
             };
           });
+
           
           setServices(mappedData);
           

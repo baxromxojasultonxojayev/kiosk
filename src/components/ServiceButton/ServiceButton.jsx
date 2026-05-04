@@ -10,7 +10,7 @@ export default function ServiceButton({
 }) {
     // const estimatedMinutes = balance > 0 ? balance / service.pricePerMinute : 0;
     const canAfford = balance > 0;
-    const IconComponent = serviceIcons[service.name?.trim()];
+    const IconComponent = serviceIcons[service.command_str] || serviceIcons[service.name?.trim()];
 
     return (
         <button
