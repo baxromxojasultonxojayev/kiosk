@@ -12,10 +12,28 @@
 }
 
 .home__footer {
-  text-align: center;
-  padding: 12px;
-  color: var(--text-muted);
-  font-size: 0.7rem;
-  letter-spacing: 1px;
   margin-top: auto;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+
+  .home__footer-phone {
+    color: var(--text-color);
+    font-weight: 500;
+  }
+
+  .home__footer-divider {
+    opacity: 0.5;
+  }
+
+  .home__footer-text {
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    opacity: 0.8;
+  }
 }

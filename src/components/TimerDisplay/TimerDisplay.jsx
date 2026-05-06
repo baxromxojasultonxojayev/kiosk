@@ -9,7 +9,7 @@ export default function TimerDisplay({
         return (
             <div className="timer__idle">
                 <span className="timer__idle-icon">⏱</span>
-                Выберите услугу — таймер начнётся
+                Xizmatni tanlang — taymer boshlanadi
             </div>
         );
     }
@@ -30,14 +30,14 @@ export default function TimerDisplay({
         <div className="timer">
             <div className="timer__service">
                 <span className="timer__service-icon">{activeService.icon}</span>
-                <span className="timer__service-name">{activeService.nameRu}</span>
+                <span className="timer__service-name">{activeService.nameUz}</span>
             </div>
 
             <div className={valueClass} style={{ color: activeService.color }}>
                 {display}
             </div>
             <div className="timer__label">
-                {isPaused ? '⏸ Пауза' : 'Оставшееся время'}
+                {isPaused ? 'Pauza' : 'Qolgan vaqt'}
             </div>
         </div>
     );

@@ -60,7 +60,10 @@ export default function Home({
             <PaymentSection onSelectPayment={handleSelectPayment} />
             
             <footer className="home__footer">
-                © 2026 NRwash — Система киоска автомойки
+                <span className="home__footer-copy">© 2026 NRwash</span>
+                <span className="home__footer-text">Avtomoyka kiosk tizimi</span>
+                <span className="home__footer-divider">—</span>
+                <span className="home__footer-phone">+998 91 405 22 26</span>
             </footer>
 
             <PaymentModal 

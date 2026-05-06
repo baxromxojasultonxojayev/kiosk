@@ -9,7 +9,7 @@ export default function Header() {
         return () => clearInterval(timer);
     }, []);
 
-    const formattedTime = time.toLocaleTimeString('ru-RU', {
+    const formattedTime = time.toLocaleTimeString('uz-UZ', {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
@@ -22,7 +22,7 @@ export default function Header() {
                 <span className="header__logo">🚗</span>
                 <div>
                     <div className="header__title">LAFZ CARWASH</div>
-                    <div className="header__subtitle">Автомойка сервис</div>
+                    <div className="header__subtitle">Avtomoyka servisi</div>
                 </div>
             </div>
             <div className="header__right">

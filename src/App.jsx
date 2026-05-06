@@ -49,73 +49,73 @@ export default function App() {
 
   const { sendMessage } = useKioskSocket(handleAddMoney);
 
-  useEffect(() => {
-    const fetchServices = async () => {
-      const authHeader = "Basic " + btoa("desktop_client:carwash_desktop_2024!");
-      try {
-        const apiUrl = import.meta.env.VITE_CONTROLLER_API;
-        const response = await fetch(`${apiUrl}/desktop/services/`, {
-          method: "GET",
-          headers: { 
-            Authorization: authHeader, 
-            "Cache-Control": "no-cache" 
-          },
+  const fetchServices = useCallback(async () => {
+    console.log('Fetching services...');
+    const authHeader = "Basic " + btoa("desktop_client:carwash_desktop_2024!");
+    try {
+      const apiUrl = import.meta.env.VITE_CONTROLLER_API;
+      // Added timestamp to bypass cache
+      const response = await fetch(`${apiUrl}/desktop/services/?t=${Date.now()}`, {
+        method: "GET",
+        headers: { 
+          Authorization: authHeader, 
+          "Cache-Control": "no-cache" 
+        },
+      });
+
+      const data = await response.json();
+      console.log('Services fetched:', data);
+      if (response.ok && Array.isArray(data)) {
+        const serviceStyles = {
+          "WATER_ON": { color: "#3B82F6", gradient: "linear-gradient(135deg, #3B82F6, #2563EB)" },
+          "TURBO_WATER_ON": { color: "#06B6D4", gradient: "linear-gradient(135deg, #06B6D4, #0891B2)" },
+          "CHEMISTRY_ON": { color: "#8B5CF6", gradient: "linear-gradient(135deg, #8B5CF6, #7C3AED)" },
+          "SHAMPOO_ON": { color: "#EC4899", gradient: "linear-gradient(135deg, #EC4899, #DB2777)" },
+          "WAX_ON": { color: "#F59E0B", gradient: "linear-gradient(135deg, #F59E0B, #D97706)" },
+          "OSMOSIS_ON": { color: "#10B981", gradient: "linear-gradient(135deg, #10B981, #059669)" },
+          "THRESHOLD_WASH_ON": { color: "#6366F1", gradient: "linear-gradient(135deg, #6366F1, #4F46E5)" },
+          "SERVICE_MODE": { color: "#F43F5E", gradient: "linear-gradient(135deg, #F43F5E, #E11D48)" },
+          "WARM_WATER_ON": { color: "#FB923C", gradient: "linear-gradient(135deg, #FB923C, #EA580C)" },
+        };
+
+        const mappedData = data.map(service => {
+          const displayName = (service.name_uz || service.name_ru || service.name || '').trim();
+          const style = serviceStyles[service.command_str] || serviceStyles[displayName] || { color: "#94A3B8", gradient: "" };
+          return {
+            ...service,
+            name: displayName,
+            nameUz: service.name_uz || service.nameUz,
+            nameRu: displayName,
+            pricePerMinute: service.price_per_minute || service.pricePerMinute,
+            color: service.color || style.color,
+            gradient: service.gradient || style.gradient
+          };
         });
 
-        const data = await response.json();
-        if (response.ok && Array.isArray(data)) {
-          const serviceStyles = {
-            "WATER_ON": { color: "#3B82F6", gradient: "linear-gradient(135deg, #3B82F6, #2563EB)" },
-            "TURBO_WATER_ON": { color: "#06B6D4", gradient: "linear-gradient(135deg, #06B6D4, #0891B2)" },
-            "CHEMISTRY_ON": { color: "#8B5CF6", gradient: "linear-gradient(135deg, #8B5CF6, #7C3AED)" },
-            "SHAMPOO_ON": { color: "#EC4899", gradient: "linear-gradient(135deg, #EC4899, #DB2777)" },
-            "WAX_ON": { color: "#F59E0B", gradient: "linear-gradient(135deg, #F59E0B, #D97706)" },
-            "OSMOSIS_ON": { color: "#10B981", gradient: "linear-gradient(135deg, #10B981, #059669)" },
-            "THRESHOLD_WASH_ON": { color: "#6366F1", gradient: "linear-gradient(135deg, #6366F1, #4F46E5)" },
-
-            "SERVICE_MODE": { color: "#F43F5E", gradient: "linear-gradient(135deg, #F43F5E, #E11D48)" },
-            "WARM_WATER_ON": { color: "#FB923C", gradient: "linear-gradient(135deg, #FB923C, #EA580C)" },
-          };
-
-
-          const mappedData = data.map(service => {
-            const displayName = (service.name_ru || service.name || '').trim();
-            const style = serviceStyles[service.command_str] || serviceStyles[displayName] || { color: "#94A3B8", gradient: "" };
-            return {
-              ...service,
-              name: displayName,
-              nameUz: service.name_uz || service.nameUz,
-              nameRu: displayName,
-              pricePerMinute: service.price_per_minute || service.pricePerMinute,
-              color: service.color || style.color,
-              gradient: service.gradient || style.gradient
-            };
-          });
-
-          
-          setServices(mappedData);
-          
-          try {
-            localStorage.setItem(SERVICES_LS_KEY, JSON.stringify(mappedData));
-          } catch (e) {
-            console.error(e);
-          }
-        }
-      } catch (error) {
-        console.error(error);
-        const cached = localStorage.getItem(SERVICES_LS_KEY);
-        if (cached) {
-          try {
-            setServices(JSON.parse(cached));
-          } catch (e) {
-            console.error(e);
-          }
+        setServices(mappedData);
+        
+        try {
+          localStorage.setItem(SERVICES_LS_KEY, JSON.stringify(mappedData));
+        } catch (e) {
+          console.error(e);
         }
       }
-    };
-
-    fetchServices();
+    } catch (error) {
+      console.error('Fetch error:', error);
+      const cached = localStorage.getItem(SERVICES_LS_KEY);
+      if (cached) {
+        try {
+          setServices(JSON.parse(cached));
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
   }, []);
+
+  useEffect(() => {
+    fetchServices();
+  }, [fetchServices]);
 
   const effectiveBalance = isRunning
     ? Math.max(0, Math.floor(balance - costConsumed))
@@ -142,6 +142,7 @@ export default function App() {
   }, [rfidUid]);
 
   const stopSession = useCallback(() => {
+    console.log('Stopping session and refetching services...');
     clearInterval(timerRef.current);
     sendMessage(STOP_FRAME);
     setIsRunning(false);
@@ -151,7 +152,8 @@ export default function App() {
     setBalance(0);
     setHasNfc(false);
     setRfidUid(null);
-  }, [sendMessage]);
+    fetchServices();
+  }, [sendMessage, fetchServices]);
 
   const stopSessionRef = useRef(stopSession);
   useEffect(() => { stopSessionRef.current = stopSession; }, [stopSession]);
@@ -247,7 +249,8 @@ export default function App() {
     setCostConsumed(0);
     setBalance(0);
     setHasNfc(false);
-  }, [balance, costConsumed, sendMessage, syncRfidBalance]);
+    fetchServices();
+  }, [balance, costConsumed, sendMessage, syncRfidBalance, fetchServices]);
 
   return (
     <div className="app">

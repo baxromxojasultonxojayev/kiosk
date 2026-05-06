@@ -30,12 +30,12 @@ export default function ServiceButton({
             )}
             <span className="service-btn__name">{service.name}</span>
             {/* <span className="service-btn__price">
-                {service.pricePerMinute.toLocaleString('ru-RU')} сум/мин
+                {service.pricePerMinute.toLocaleString('uz-UZ')} so'm/daqiqa
             </span> */}
             {/* {canAfford && (
                 <div className="service-btn__minutes" style={{ color: service.color }}>
                     {estimatedMinutes.toFixed(1)}
-                    <span className="service-btn__minutes-unit">мин</span>
+                    <span className="service-btn__minutes-unit">daq</span>
                 </div>
             )} */}
         </button>

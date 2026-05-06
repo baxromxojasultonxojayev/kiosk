@@ -5,7 +5,7 @@ import "./style.scss";
 export default function PaymentSection({ onSelectPayment }) {
   return (
     <section className="payment-section">
-      <div className="payment-section__title">Выберите один из способов оплаты</div>
+      <div className="payment-section__title">To'lov usullaridan birini tanlang</div>
       <div className="payment-section__buttons">
         <button
           className="payment-btn payment-btn--payme"

@@ -8,14 +8,14 @@ export default function Controls({ isRunning, isPaused, hasNfc, balance, onStop,
                 onClick={onPause}
                 disabled={!isRunning || balance <= 0}
             >
-                {isPaused ? 'Продолжить' : 'Пауза'}
+                {isPaused ? 'Davom etish' : 'Pauza'}
             </button>
             <button
                 className="controls__btn controls__btn--stop"
                 onClick={onStop}
                 disabled={!hasNfc}
             >
-                Зачислить на карту
+                Kartaga o'tkazish
             </button>
         </div>
     );

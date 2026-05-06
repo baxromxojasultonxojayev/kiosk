@@ -136,7 +136,7 @@ export default function PaymentModal({ isOpen, onClose, type }) {
               </button>
               <div className="payment-modal__amount-display">
                 <span className="payment-modal__amount-value">{amount}</span>
-                <span className="payment-modal__amount-currency">сум</span>
+                <span className="payment-modal__amount-currency">so'm</span>
               </div>
               <button 
                 className="payment-modal__adjust-btn payment-modal__adjust-btn--plus" 
@@ -151,12 +151,12 @@ export default function PaymentModal({ isOpen, onClose, type }) {
               onClick={handleSubmit}
               disabled={amount <= 0 || isSubmitting}
             >
-              {isSubmitting ? "Обработка..." : "Оплатить"}
+              {isSubmitting ? "Ishlov berilmoqda..." : "To'lash"}
             </button>
           </>
         ) : (
           <div className="payment-modal__qr-section">
-            <h2 className="payment-modal__title">Отсканируйте для оплаты</h2>
+            <h2 className="payment-modal__title">To'lov uchun skanerlang</h2>
             <div className="payment-modal__qr-container">
               <div className="payment-modal__qr-wrapper">
                 <QRCode
@@ -168,9 +168,9 @@ export default function PaymentModal({ isOpen, onClose, type }) {
                 />
               </div>
             </div>
-            <p className="payment-modal__amount-label">К оплате: <strong>{amount} sum</strong></p>
+            <p className="payment-modal__amount-label">To'lov uchun: <strong>{amount} so'm</strong></p>
             <button className="payment-modal__back-btn" onClick={() => setQrCode(null)}>
-              Назад
+              Orqaga
             </button>
           </div>
         )}
@@ -178,7 +178,7 @@ export default function PaymentModal({ isOpen, onClose, type }) {
         <div className="payment-modal__footer">
           <div className="payment-modal__status">
             <span className="payment-modal__status-dot"></span>
-            Ожидание оплаты...
+            To'lov kutilmoqda...
           </div>
         </div>
       </div>
